@@ -2,6 +2,7 @@ import 'package:body_comp_app/core/routes/app_routes.dart';
 import 'package:body_comp_app/core/routes/navigation.dart';
 import 'package:body_comp_app/shared/widgets/custom_card.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -25,11 +26,16 @@ class _MyHomePageState extends State<MyHomePage> {
             children: [
               InkWell(
                 onTap: () {
-                  Navigation.push(context, AppRoutes.newAssessment);
+                  context.pushNamed(AppRoutes.newAssessmentName);
                 },
                 child: CustomCard(title: 'Nova avaliação'),
               ),
-              CustomCard(title: 'Consultar avaliações'),
+              InkWell(
+                onTap: () {
+                  context.pushNamed(AppRoutes.consultAssessmentsName);
+                },
+                child: CustomCard(title: 'Consultar avaliações'),
+              ),
             ],
           ),
         ],

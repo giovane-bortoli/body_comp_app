@@ -1,8 +1,10 @@
 import 'package:body_comp_app/core/utils/command.dart';
+import 'package:body_comp_app/modules/new_assessment/domain/models/skin_fold_result_model.dart';
 import 'package:body_comp_app/shared/widgets/custom_radio_button.dart';
 import 'package:flutter/material.dart';
 
 class NewAssessmentController {
+  // Skin fold measurement controllers
   final TextEditingController tricepsTextController = TextEditingController();
   final TextEditingController subescapularTextController = TextEditingController();
   final TextEditingController abdominalTextController = TextEditingController();
@@ -12,6 +14,18 @@ class NewAssessmentController {
   final TextEditingController peitoralTextController = TextEditingController();
   final TextEditingController ageTextController = TextEditingController();
   final TextEditingController weightTextController = TextEditingController();
+
+  // Additional measurements controllers
+  final TextEditingController bicepsDireitoTextController = TextEditingController();
+  final TextEditingController bicepsEsquerdoTextController = TextEditingController();
+  final TextEditingController peitoTextController = TextEditingController();
+  final TextEditingController cinturaTextController = TextEditingController();
+  final TextEditingController abdomenTextController = TextEditingController();
+  final TextEditingController quadrilTextController = TextEditingController();
+  final TextEditingController coxaDireitaTextController = TextEditingController();
+  final TextEditingController coxaEsquerdaTextController = TextEditingController();
+  final TextEditingController panturrilhaDireitaTextController = TextEditingController();
+  final TextEditingController panturrilhaEsquerdaTextController = TextEditingController();
 
   final genderCommand = Command<Gender>(data: Gender.male);
   final validateInputsCommand = Command<bool>(data: false);
@@ -98,18 +112,24 @@ class NewAssessmentController {
     return validateInputsCommand.data;
   }
 
-  Map<String, dynamic> getResults(double weight) {
+  SkinFoldResultModel _getResults(double weight) {
+    return SkinFoldResultModel(
+      somaDobras: somaDobras,
+      bodyDensity: bodyDensity,
+      bodyFatPercentage: bodyFatPercentage,
+      fatMass: fatMassCalculation(weight),
+      leanMass: leanMassCalculation(weight),
+      classification: classification,
+      gender: getSelectedGender(),
+      age: int.parse(ageTextController.text),
+      weight: _getDoubleFromTextController(weightTextController),
+    );
+  }
+
+  Future<SkinFoldResultModel> handleCalculate() async {
     isLoadingCommand.toggleLoading();
-    final result = {
-      'somaDobras': somaDobras,
-      'bodyDensity': bodyDensity,
-      'bodyFatPercentage': bodyFatPercentage,
-      'fatMass': fatMassCalculation(weight),
-      'leanMass': leanMassCalculation(weight),
-      'classification': classification,
-      'gender': getSelectedGender().toString(),
-      'age': _getDoubleFromTextController(ageTextController),
-    };
+    await Future.delayed(const Duration(seconds: 2));
+    final result = _getResults(_getDoubleFromTextController(weightTextController));
     isLoadingCommand.toggleLoading();
     return result;
   }
@@ -123,5 +143,6 @@ class NewAssessmentController {
     axilarMediaTextController.dispose();
     peitoralTextController.dispose();
     ageTextController.dispose();
+    weightTextController.dispose();
   }
 }

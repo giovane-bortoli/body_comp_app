@@ -1,84 +1,81 @@
-import 'package:body_comp_app/home.dart';
 import 'package:body_comp_app/core/routes/app_routes.dart';
 import 'package:body_comp_app/core/routes/route_module.dart';
-import 'package:body_comp_app/modules/new_assessment/presentation/pages/skin_fold_page.dart';
-
+import 'package:body_comp_app/home.dart';
+import 'package:body_comp_app/modules/new_assessment/new_assessment_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-/// Gerenciador central de rotas do aplicativo
-/// Consolida todas as rotas de todas as features em um único lugar
+/// Gerenciador central de rotas usando go_router
+/// Consolida todas as rotas de todos os módulos
 class RouteManager {
   RouteManager._();
 
-  /// Lista de módulos de rotas a serem registrados
-  /// Adicione aqui os módulos de rotas de cada feature
+  /// Lista de módulos de rotas registrados
   static final List<RouteModule> _modules = [
-    // ===== FEATURE MODULES =====
-    // Adicione aqui os módulos de rotas das features
-    // TodoRouteModule(), // Exemplo: feature de tarefas
-    // AuthRouteModule(),
-    // ProfileRouteModule(),
+    NewAssessmentRoutes(),
   ];
 
-  /// Retorna o mapa consolidado de todas as rotas do app
-  /// Combina rotas principais + rotas de todas as features
-  static Map<String, WidgetBuilder> getRoutes() {
-    final routes = <String, WidgetBuilder>{
-      // ===== ROTAS PRINCIPAIS =====
-      AppRoutes.home: (context) => const MyHomePage(title: 'Body Comp'),
-      AppRoutes.newAssessment: (context) => const SkinFoldPage(),
-    };
+  /// Instância singleton do GoRouter
+  static final GoRouter router = GoRouter(
+    debugLogDiagnostics: true,
+    initialLocation: AppRoutes.homePath,
+    routes: _buildRoutes(),
+    errorBuilder: (context, state) => _ErrorPage(error: state.error.toString()),
+  );
+
+  /// Constrói a lista completa de rotas
+  static List<RouteBase> _buildRoutes() {
+    final routes = <RouteBase>[
+      // Rota principal - Home
+      GoRoute(
+        path: AppRoutes.homePath,
+        name: AppRoutes.homeName,
+        builder: (context, state) => const MyHomePage(title: 'Body Comp'),
+      ),
+    ];
 
     // Adiciona rotas de cada módulo
     for (final module in _modules) {
-      routes.addAll(module.getRouters());
+      routes.addAll(module.getRoutes());
     }
 
     return routes;
   }
+}
 
-  /// Gerador de rotas dinâmicas
-  /// Delega para os módulos de features quando necessário
-  /// Usado para rotas com parâmetros e rotas não encontradas
-  static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    // Tenta gerar rota em cada módulo
-    for (final module in _modules) {
-      final route = module.onGenerateRoute(settings);
-      if (route != null) return route;
-    }
+/// Página de erro 404
+class _ErrorPage extends StatelessWidget {
+  final String error;
+  
+  const _ErrorPage({required this.error});
 
-    // Rota não encontrada - retorna página de erro 404
-    return MaterialPageRoute(
-      builder: (context) => Scaffold(
-        appBar: AppBar(title: const Text('Erro 404')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, size: 64, color: Colors.red),
-              const SizedBox(height: 16),
-              const Text('Página não encontrada', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text('A rota "${settings.name}" não existe.', style: const TextStyle(color: Colors.grey)),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.home),
-                child: const Text('Voltar para Home'),
-              ),
-            ],
-          ),
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Erro 404')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
+            const SizedBox(height: 16),
+            const Text(
+              'Página não encontrada',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error,
+              style: const TextStyle(color: Colors.grey),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => context.go(AppRoutes.homePath),
+              child: const Text('Voltar para Home'),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  /// Handler para rotas desconhecidas
-  /// Usado quando onGenerateRoute retorna null
-  static Route<dynamic>? onUnknownRoute(RouteSettings settings) {
-    return MaterialPageRoute(
-      builder: (context) => Scaffold(
-        appBar: AppBar(title: const Text('Erro')),
-        body: Center(child: Text('Rota desconhecida: ${settings.name}')),
       ),
     );
   }

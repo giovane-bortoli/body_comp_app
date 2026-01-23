@@ -1,58 +1,116 @@
 import 'package:body_comp_app/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+/// Helper class para navegação usando go_router
+/// Fornece métodos type-safe e convenientes para navegação
 class Navigation {
   Navigation._();
 
-  static Future<T?> push<T>(BuildContext context, String routeName, {Object? arguments}) {
-    return Navigator.of(context).pushNamed<T>(routeName, arguments: arguments);
+  // ===== MÉTODOS BÁSICOS =====
+
+  /// Navega para uma rota usando path
+  static void go(BuildContext context, String path, {Object? extra}) {
+    context.go(path, extra: extra);
   }
 
-  static Future<T?> pushReplacement<T, TO>(BuildContext context, String routeName, {Object? arguments, TO? result}) {
-    return Navigator.of(context).pushReplacementNamed<T, TO>(routeName, arguments: arguments, result: result);
-  }
-
-  static Future<T?> pushAndRemoveUntil<T>(
+  /// Navega para uma rota usando name
+  static void goNamed(
     BuildContext context,
-    String routeName, {
-    Object? arguments,
-    bool Function(Route<dynamic>)? predicate,
+    String name, {
+    Map<String, String> pathParameters = const {},
+    Map<String, dynamic> queryParameters = const {},
+    Object? extra,
   }) {
-    return Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil<T>(routeName, predicate ?? (route) => false, arguments: arguments);
+    context.goNamed(name, pathParameters: pathParameters, queryParameters: queryParameters, extra: extra);
   }
 
+  /// Push uma nova rota (mantém histórico)
+  static void push(BuildContext context, String path, {Object? extra}) {
+    context.push(path, extra: extra);
+  }
+
+  /// Push usando name (mantém histórico)
+  static void pushNamed(
+    BuildContext context,
+    String name, {
+    Map<String, String> pathParameters = const {},
+    Map<String, dynamic> queryParameters = const {},
+    Object? extra,
+  }) {
+    context.pushNamed(name, pathParameters: pathParameters, queryParameters: queryParameters, extra: extra);
+  }
+
+  /// Volta para a tela anterior
   static void pop<T>(BuildContext context, [T? result]) {
-    Navigator.of(context).pop(result);
+    context.pop(result);
   }
 
+  /// Verifica se pode voltar
   static bool canPop(BuildContext context) {
-    return Navigator.of(context).canPop();
+    return context.canPop();
   }
 
-  static Future<void> toHome(BuildContext context, {bool clearStack = false}) {
-    if (clearStack) {
-      return pushAndRemoveUntil(context, AppRoutes.home);
-    }
-    return push(context, AppRoutes.home);
+  /// Replace atual rota com nova
+  static void pushReplacement(BuildContext context, String path, {Object? extra}) {
+    context.pushReplacement(path, extra: extra);
+  }
+
+  /// Replace usando name
+  static void pushReplacementNamed(
+    BuildContext context,
+    String name, {
+    Map<String, String> pathParameters = const {},
+    Map<String, dynamic> queryParameters = const {},
+    Object? extra,
+  }) {
+    context.pushReplacementNamed(name, pathParameters: pathParameters, queryParameters: queryParameters, extra: extra);
+  }
+
+  // ===== MÉTODOS ESPECÍFICOS DO APP =====
+
+  /// Navega para Home
+  static void toHome(BuildContext context) {
+    context.go(AppRoutes.homePath);
+  }
+
+  /// Navega para New Assessment
+  static void toNewAssessment(BuildContext context) {
+    context.goNamed(AppRoutes.newAssessmentName);
   }
 }
 
+/// Extension methods para facilitar navegação diretamente do context
 extension NavigationExtension on BuildContext {
-  Future<T?> pushNamed<T>(String routeName, {Object? arguments}) {
-    return Navigation.push<T>(this, routeName, arguments: arguments);
+  // ===== MÉTODOS GENÉRICOS =====
+
+  void goTo(String path, {Object? extra}) => Navigation.go(this, path, extra: extra);
+
+  void goToNamed(
+    String name, {
+    Map<String, String> pathParameters = const {},
+    Map<String, dynamic> queryParameters = const {},
+    Object? extra,
+  }) {
+    Navigation.goNamed(this, name, pathParameters: pathParameters, queryParameters: queryParameters, extra: extra);
   }
 
-  Future<T?> pushReplacementNamed<T, TO>(String routeName, {Object? arguments, TO? result}) {
-    return Navigation.pushReplacement<T, TO>(this, routeName, arguments: arguments, result: result);
+  void pushTo(String path, {Object? extra}) => Navigation.push(this, path, extra: extra);
+
+  void pushToNamed(
+    String name, {
+    Map<String, String> pathParameters = const {},
+    Map<String, dynamic> queryParameters = const {},
+    Object? extra,
+  }) {
+    Navigation.pushNamed(this, name, pathParameters: pathParameters, queryParameters: queryParameters, extra: extra);
   }
 
-  void pop<T>([T? result]) {
-    Navigation.pop<T>(this, result);
-  }
+  void popPage<T>([T? result]) => Navigation.pop<T>(this, result);
 
-  bool get canPop => Navigation.canPop(this);
+  bool get canPopPage => Navigation.canPop(this);
 
-  Future<void> toHome({bool clearStack = false}) => Navigation.toHome(this, clearStack: clearStack);
+  // ===== MÉTODOS ESPECÍFICOS =====
+
+  void toHome() => Navigation.toHome(this);
 }

@@ -1,11 +1,24 @@
+/// Classe que centraliza todos os paths e names das rotas do app
+/// Paths são usados para navegação e deep linking
+/// Names são usados para referência e debugging
 class AppRoutes {
   AppRoutes._();
 
-  // ===== ROTAS PRINCIPAIS =====
+  // ===== HOME =====
+  static const String homePath = '/';
+  static const String homeName = 'home';
 
-  static const String home = '/';
-  static const String newAssessment = '/new-assessment';
-  static const String consultAssessments = '/consult-assessments';
+  // ===== NEW ASSESSMENT =====
+  static const String newAssessmentPath = '/new-assessment';
+  static const String newAssessmentName = 'new-assessment';
 
-  static List<String> get allRoutes => [home, newAssessment, consultAssessments];
+  static const String skinFoldResultsPath = 'results';
+  static const String skinFoldResultsName = 'skin-fold-results';
+
+  static const String measuresPagePath = 'measures';
+  static const String measuresPageName = 'measures-page';
+
+  // ===== CONSULT ASSESSMENTS =====
+  static const String consultAssessmentsPath = '/consult-assessments';
+  static const String consultAssessmentsName = 'consult-assessments';
 }
